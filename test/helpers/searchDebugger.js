@@ -1,4 +1,4 @@
-import app from '../../backend/app.js';
+import app from "../../backend/app.js";
 
 /**
  * Debug utility to analyze search results and explain ranking
@@ -14,10 +14,10 @@ async function debugSearch(serviceName, searchTerm, fields, limit = 10) {
     query: {
       fullText: {
         searchTerm,
-        fields
+        fields,
       },
-      $limit: limit
-    }
+      $limit: limit,
+    },
   });
 
   console.log(`\n=== Search Results for "${searchTerm}" ===`);
@@ -27,36 +27,35 @@ async function debugSearch(serviceName, searchTerm, fields, limit = 10) {
     console.log(`\n[${index + 1}] Rank: ${item.rank.toFixed(6)}`);
     console.log(`ID: ${item.id}`);
 
-    fields.forEach(field => {
+    fields.forEach((field) => {
       if (item[field]) {
-        const value = typeof item[field] === 'string'
-          ? item[field].substring(0, 100) + (item[field].length > 100 ? '...' : '')
-          : item[field];
+        const value =
+          typeof item[field] === "string"
+            ? item[field].substring(0, 100) + (item[field].length > 100 ? "..." : "")
+            : item[field];
         console.log(`${field}: ${value}`);
       }
     });
 
     // Calculate why this item might have ranked as it did
-    const exactMatches = fields.filter(field =>
-      item[field] &&
-      item[field].toLowerCase().includes(searchTerm.toLowerCase())
+    const exactMatches = fields.filter(
+      (field) => item[field] && item[field].toLowerCase().includes(searchTerm.toLowerCase()),
     );
 
     if (exactMatches.length > 0) {
-      console.log(`Exact matches in: ${exactMatches.join(', ')}`);
+      console.log(`Exact matches in: ${exactMatches.join(", ")}`);
     }
 
     // Check for prefix matches
-    const prefixMatches = fields.filter(field =>
-      item[field] &&
-      !item[field].toLowerCase().includes(searchTerm.toLowerCase()) &&
-      searchTerm.split(' ').some(term =>
-        new RegExp(`\\b${term.toLowerCase()}\\w*`, 'i').test(item[field])
-      )
+    const prefixMatches = fields.filter(
+      (field) =>
+        item[field] &&
+        !item[field].toLowerCase().includes(searchTerm.toLowerCase()) &&
+        searchTerm.split(" ").some((term) => new RegExp(`\\b${term.toLowerCase()}\\w*`, "i").test(item[field])),
     );
 
     if (prefixMatches.length > 0) {
-      console.log(`Prefix matches in: ${prefixMatches.join(', ')}`);
+      console.log(`Prefix matches in: ${prefixMatches.join(", ")}`);
     }
   });
 }

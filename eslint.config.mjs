@@ -1,16 +1,16 @@
-import js from '@eslint/js'
-import stylistic from '@stylistic/eslint-plugin'
-import tseslint from '@typescript-eslint/eslint-plugin'
-import tsParser from '@typescript-eslint/parser'
-import { defineConfig } from 'eslint/config'
-import compat from 'eslint-plugin-compat'
-import importPlugin from 'eslint-plugin-import'
-import reactPlugin from 'eslint-plugin-react'
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
-import storybook from 'eslint-plugin-storybook'
+import js from "@eslint/js";
+import stylistic from "@stylistic/eslint-plugin";
+import tseslint from "@typescript-eslint/eslint-plugin";
+import tsParser from "@typescript-eslint/parser";
+import { defineConfig } from "eslint/config";
+import compat from "eslint-plugin-compat";
+import importPlugin from "eslint-plugin-import";
+import reactPlugin from "eslint-plugin-react";
+import reactHooks from "eslint-plugin-react-hooks";
+import reactRefresh from "eslint-plugin-react-refresh";
+import storybook from "eslint-plugin-storybook";
 import unusedImports from "eslint-plugin-unused-imports";
-import globals from 'globals'
+import globals from "globals";
 // const __filename = fileURLToPath(import.meta.url);what about this war
 // const __dirname = path.dirname(__filename);
 // const compat = new FlatCompat({
@@ -32,7 +32,7 @@ const eslintConfig = [
   // stylistic.configs.recommended,
   {
     name: "recommended",
-    ignores: ["sharp-libvips", "frontend/dist/**/*"],
+    ignores: ["sharp-libvips", "frontend/dist/**/*", "frontend/build/**/*"],
     ...js.configs.recommended,
     ...importPlugin.flatConfigs.recommended,
     plugins: {
@@ -113,6 +113,7 @@ const eslintConfig = [
     ...reactPlugin.configs.flat["jsx-runtime"],
     ...reactHooks.configs["recommended-latest"],
     name: "frontend",
+    ignores: ["frontend/dist/**/*", "frontend/build/**/*", "frontend/public/**/*", "frontend/.react-router/**/*"],
     files: ["frontend/**/*.{js,jsx,ts,tsx}"],
     languageOptions: {
       globals: {
@@ -139,8 +140,6 @@ const eslintConfig = [
       "@typescript-eslint": tseslint,
       compat: compat,
     },
-    ignores: ["frontend/dist/**/*", "frontend/public/**/*"],
-
     rules: {
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
@@ -204,6 +203,21 @@ const eslintConfig = [
   //     },
   // },
   reactRefresh.configs.vite,
+  {
+    name: "allow-console",
+    files: ["backend/scripts/**", "test/**", "frontend/**/*.test.{js,jsx,ts,tsx}"],
+    rules: {
+      "no-console": "off",
+    },
+  },
+  {
+    name: "migrations",
+    files: ["migrations/**"],
+    rules: {
+      "no-console": ["warn", { allow: ["warn", "error"] }],
+      "unused-imports/no-unused-vars": ["warn", { argsIgnorePattern: "^(_|knex$)" }],
+    },
+  },
 ];
 
 // "no-unused-vars": ["warn", { "ignoreRestSiblings": true }],
@@ -280,4 +294,4 @@ const eslintConfig = [
 //     { files: ["**/*.json"], plugins: { json }, language: "json/json", extends: ["json/recommended"] },
 //     { files: ["**/*.jsonc"], plugins: { json }, language: "json/jsonc", extends: ["json/recommended"] },
 // ]);
-export default defineConfig(eslintConfig)
+export default defineConfig(eslintConfig);

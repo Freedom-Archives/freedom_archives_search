@@ -38,7 +38,7 @@
     "config": "config/"
   },
   "scripts": {
-    "eslint": "yarn eslint backend/. test/. --config .eslintrc.json",
+    "lint": "yarn eslint",
     "dev": "LD_PRELOAD=${LD_PRELOAD:-}/usr/lib/x86_64-linux-gnu/libjemalloc.so yarn nodemon -d 1 -w config/ -w backend/ -w package.json backend/index.js",
     "start": "yarn concurrently -k \"yarn run dev\" \"cd ./frontend; yarn run start\"",
     "start:prod": "node backend/",

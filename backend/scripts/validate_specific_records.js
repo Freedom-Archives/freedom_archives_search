@@ -1,21 +1,14 @@
-/* eslint-disable no-console */
-import app from '../app.js';
-import { parseError } from '../schema/schemaUtils.js';
-import schemas from '../schema/zod_schema.js';
+import app from "../app.js";
+import { parseError } from "../schema/schemaUtils.js";
+import schemas from "../schema/zod_schema.js";
 
 async function validateSpecificRecords(options = {}) {
   try {
-    const {
-      batchSize = 100,
-      recordIds = null,
-      onlyInvalid = true,
-      verbose = true,
-      showIssueDetails = true,
-    } = options;
+    const { batchSize = 100, recordIds = null, onlyInvalid = true, verbose = true, showIssueDetails = true } = options;
 
-    console.log('Starting paginated unified records validation...\n');
+    console.log("Starting paginated unified records validation...\n");
 
-    const unifiedRecordsService = app.service('api/unified_records');
+    const unifiedRecordsService = app.service("api/unified_records");
     const { recordsDataSchema } = schemas;
 
     let query = {};
@@ -88,7 +81,9 @@ async function validateSpecificRecords(options = {}) {
         const progressPercent = ((totalProcessed / totalRecords) * 100).toFixed(1);
         const invalidPercent = ((invalidCount / totalRecords) * 100).toFixed(1);
         console.log(`Batch ${currentPage + 1} complete: ${batchStats.valid} valid, ${batchStats.invalid} invalid`);
-        console.log(`Overall progress: ${totalProcessed}/${totalRecords} (${progressPercent}%) | Valid: ${validCount}, Invalid: ${invalidCount}, (${invalidPercent}%)\n`);
+        console.log(
+          `Overall progress: ${totalProcessed}/${totalRecords} (${progressPercent}%) | Valid: ${validCount}, Invalid: ${invalidCount}, (${invalidPercent}%)\n`,
+        );
 
         // Check if we've processed all records
         if (totalProcessed >= totalRecords || records.length < batchSize) {
@@ -100,9 +95,9 @@ async function validateSpecificRecords(options = {}) {
     }
 
     // Final summary
-    console.log('\n' + '='.repeat(80));
-    console.log('FINAL VALIDATION SUMMARY');
-    console.log('='.repeat(80));
+    console.log("\n" + "=".repeat(80));
+    console.log("FINAL VALIDATION SUMMARY");
+    console.log("=".repeat(80));
     console.log(`Total records processed: ${totalProcessed}`);
     console.log(`✅ Valid: ${validCount}`);
     console.log(`❌ Invalid: ${invalidCount}`);
@@ -110,13 +105,12 @@ async function validateSpecificRecords(options = {}) {
 
     // Detailed issue breakdown
     if (invalidCount > 0 && showIssueDetails) {
-      console.log('\n' + '='.repeat(80));
-      console.log('DETAILED ISSUE BREAKDOWN');
-      console.log('='.repeat(80));
+      console.log("\n" + "=".repeat(80));
+      console.log("DETAILED ISSUE BREAKDOWN");
+      console.log("=".repeat(80));
 
       // Sort issues by frequency (most common first)
-      const sortedIssues = Object.entries(issueTracker)
-        .sort(([, a], [, b]) => b.count - a.count);
+      const sortedIssues = Object.entries(issueTracker).sort(([, a], [, b]) => b.count - a.count);
 
       console.log(`Found ${sortedIssues.length} unique validation issues:\n`);
 
@@ -126,14 +120,16 @@ async function validateSpecificRecords(options = {}) {
 
         console.log(`${index + 1}. ${issueKey}`);
         console.log(`   Count: ${count} records (${percentage}% of invalid records)`);
-        console.log(`   Record IDs: ${recordIds.slice(0, 20).join(', ')}${recordIds.length > 20 ? ` ... and ${recordIds.length - 20} more` : ''}`);
-        console.log('');
+        console.log(
+          `   Record IDs: ${recordIds.slice(0, 20).join(", ")}${recordIds.length > 20 ? ` ... and ${recordIds.length - 20} more` : ""}`,
+        );
+        console.log("");
       });
 
       // Summary of most common issues
-      console.log('\n' + '-'.repeat(80));
-      console.log('TOP 5 MOST COMMON ISSUES:');
-      console.log('-'.repeat(80));
+      console.log("\n" + "-".repeat(80));
+      console.log("TOP 5 MOST COMMON ISSUES:");
+      console.log("-".repeat(80));
 
       sortedIssues.slice(0, 5).forEach(([issueKey, issueData], index) => {
         console.log(`${index + 1}. ${issueKey} (${issueData.count} records)`);
@@ -149,9 +145,8 @@ async function validateSpecificRecords(options = {}) {
       },
       issues: issueTracker,
     };
-
   } catch (error) {
-    console.error('Script error:', error);
+    console.error("Script error:", error);
     throw error;
   } finally {
     await app.teardown();
@@ -169,19 +164,19 @@ async function validateBatch(records, schema, issueTracker, onlyInvalid, verbose
       batchValid++;
 
       if (!onlyInvalid && verbose) {
-        console.log(`✅ Record ${record.record_id}: ${record.title || 'No title'}`);
+        console.log(`✅ Record ${record.record_id}: ${record.title || "No title"}`);
       }
     } catch (validationError) {
       batchInvalid++;
 
-      console.log(`❌ Record ${record.record_id}: ${record.title || 'No title'}`);
-      
+      console.log(`❌ Record ${record.record_id}: ${record.title || "No title"}`);
+
       // Handle zod v4 error structure - use .issues property
       const errors = validationError.issues || validationError.errors || [];
-      
+
       if (errors && Array.isArray(errors) && errors.length > 0) {
-        errors.forEach(err => {
-          const fieldPath = err.path?.join('.').replace(/\d+/, 'x') || 'root';
+        errors.forEach((err) => {
+          const fieldPath = err.path?.join(".").replace(/\d+/, "x") || "root";
           const message = parseError(fieldPath)(err);
           const issueKey = message;
 
@@ -227,13 +222,13 @@ async function validateBatch(records, schema, issueTracker, onlyInvalid, verbose
 }
 
 // Helper function to export issues to JSON file (optional)
-async function exportIssues(issues, filename = 'validation_issues.json') {
-  const fs = await import('fs/promises');
+async function exportIssues(issues, filename = "validation_issues.json") {
+  const fs = await import("fs/promises");
   try {
     await fs.writeFile(filename, JSON.stringify(issues, null, 2));
     console.log(`\nIssue details exported to ${filename}`);
   } catch (error) {
-    console.error('Failed to export issues:', error.message);
+    console.error("Failed to export issues:", error.message);
   }
 }
 
@@ -243,6 +238,6 @@ async function exportIssues(issues, filename = 'validation_issues.json') {
 // validateSpecificRecords({ recordIds: [1, 2, 3, 4, 5] }); // Validate specific records
 // validateSpecificRecords({ onlyInvalid: true, verbose: false }); // Only show invalid, minimal output
 // validateSpecificRecords({ showIssueDetails: false }); // Skip detailed issue breakdown
-const record_ids = process.argv[2] ? process.argv[2].split(',').map(id => parseInt(id, 10)) : null;
+const record_ids = process.argv[2] ? process.argv[2].split(",").map((id) => parseInt(id, 10)) : null;
 const issues = await validateSpecificRecords({ recordIds: record_ids });
 exportIssues(issues);
