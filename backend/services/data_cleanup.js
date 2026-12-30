@@ -1,7 +1,10 @@
 import { readdir } from "fs/promises";
 import path from "path";
 
+import { findNamedQuery } from "./common_hooks/findNamedQuery.js";
+
 import { KnexServiceExtended as KnexService } from "#backend/postgresql.js";
+
 
 const queries = {
   missing_description: `
@@ -143,43 +146,6 @@ class DataCleanupService extends KnexService {
   }
 }
 
-const find = async function (context) {
-  const { query = {} } = context.params;
-  const { type, $limit = 100, $skip = 0 } = query;
-
-  if (!type) {
-    throw new Error("Query type is required");
-  }
-
-  // Define your cleanup queries here
-  // Each type corresponds to a specific SQL query
-
-  const typeQuery = queries[type];
-  if (!typeQuery) {
-    throw new Error(`Unknown query type: ${type}`);
-  }
-  const querySQL = typeof typeQuery === "function" ? await typeQuery(context) : typeQuery;
-
-  const knex = this.options.Model;
-
-  // Get total count
-  const countQuery = `SELECT COUNT(*) as total FROM (${querySQL}) as subquery`;
-  const [{ total }] = await knex.raw(countQuery).then((result) => result.rows);
-
-  // Get paginated data
-  const dataQuery = `${querySQL} LIMIT :limit OFFSET :skip`;
-  const limit = parseInt($limit, 10);
-  const skip = parseInt($skip, 10);
-  const { rows: data } = await knex.raw(dataQuery, { limit, skip });
-  context.result = {
-    total: parseInt(total),
-    limit,
-    skip,
-    data,
-  };
-  return context;
-};
-
 export default function (app) {
   const options = {
     Model: app.get("postgresqlClient"),
@@ -199,7 +165,7 @@ export default function (app) {
   // Add any hooks here if needed
   service.hooks({
     before: {
-      find: [find],
+      find: [findNamedQuery(queries)],
     },
     after: {
       find: [],

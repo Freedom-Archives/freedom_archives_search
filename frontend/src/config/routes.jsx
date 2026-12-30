@@ -175,6 +175,15 @@ export const routeConfig = {
           icon: "",
         },
       },
+      {
+        path: "site/statistics",
+        component: "./views/Statistics.jsx",
+        authRole: "staff",
+        sidebar: {
+          label: "Statistics",
+          icon: "",
+        },
+      },
     ],
   },
 

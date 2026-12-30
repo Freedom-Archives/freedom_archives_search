@@ -50,6 +50,7 @@ export const duplicate_records = app.service("/api/duplicate_records");
 export const duplicate_list_items = app.service("/api/duplicate_list_items");
 export const data_cleanup = app.service("/api/data_cleanup");
 export const version_history = app.service("/api/version_history");
+export const statistics = app.service("/api/statistics");
 export const duplicate_list_items_refresh_status = app.service("/api/duplicate_list_items_refresh_status");
 
 export const getServiceID = service => `${service.replace(/s$/, "")}_id`;

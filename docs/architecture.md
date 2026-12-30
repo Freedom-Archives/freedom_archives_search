@@ -87,6 +87,7 @@ The frontend splits into two top-level layouts:
 - Site Settings — configure site header text, featured content
 - Publish Site — push working data live and manage snapshots
 - Data Tools — find/merge duplicate records and list items, data cleanup
+- Statistics — records and collections created/modified by year, records digitized by year
 
 ### Backend
 
@@ -97,7 +98,8 @@ Services split into two groups:
 
 **Admin services** (require authentication):
 `records`, `collections`, `media`, `list_items`, `relationships`, `users`, `settings`,
-`snapshots`, `review_changes`, `duplicate_records`, `duplicate_list_items`, `data_cleanup`
+`snapshots`, `review_changes`, `duplicate_records`, `duplicate_list_items`, `data_cleanup`,
+`statistics`
 
 **Public services** (no authentication, read-only):
 `public_records`, `public_collections`, `public_settings`

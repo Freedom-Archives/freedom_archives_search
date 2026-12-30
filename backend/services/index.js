@@ -13,6 +13,7 @@ import relationships from "./relationships.js";
 import review_changes from "./review_changes.js";
 import settings from "./settings.js";
 import snapshots from "./snapshots.js";
+import statistics from "./statistics.js";
 import unified_collections from "./unified_collections.js";
 import unified_records from "./unified_records.js";
 import unified_search from "./unified_search/unified_search.service.js";
@@ -40,4 +41,5 @@ export default (function (app) {
   app.configure(data_cleanup);
   app.configure(duplicate_list_items);
   app.configure(version_history);
+  app.configure(statistics);
 });
