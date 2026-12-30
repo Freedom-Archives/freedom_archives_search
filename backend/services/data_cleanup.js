@@ -59,7 +59,7 @@ const queries = {
           OR call_number_id IS NULL
           OR TRIM(call_number_suffix)=''
         )
-        AND record_type!='Document'
+        AND COALESCE(record_type, '')!='Document'
       ORDER BY
         call_number,
         record_id
@@ -115,7 +115,7 @@ FROM
 WHERE
   has_digital=TRUE
   AND record_type IN ('Video', 'Document', 'Image')
-  AND record_id NOT IN (${([...thumbnails].join(","), -1)})
+  AND record_id NOT IN (${[...thumbnails, -1].join(",")})
 ORDER BY
   record_id
       `;
@@ -167,12 +167,14 @@ const find = async function (context) {
   const [{ total }] = await knex.raw(countQuery).then((result) => result.rows);
 
   // Get paginated data
-  const dataQuery = `${querySQL} LIMIT ${$limit} OFFSET ${$skip}`;
-  const { rows: data } = await knex.raw(dataQuery);
+  const dataQuery = `${querySQL} LIMIT :limit OFFSET :skip`;
+  const limit = parseInt($limit, 10);
+  const skip = parseInt($skip, 10);
+  const { rows: data } = await knex.raw(dataQuery, { limit, skip });
   context.result = {
     total: parseInt(total),
-    limit: $limit,
-    skip: $skip,
+    limit,
+    skip,
     data,
   };
   return context;
