@@ -74,6 +74,10 @@ export function Search(params) {
   });
 
   React.useEffect(() => {
+    lastLoadMoreAtCountRef.current = -1;
+  }, [search]);
+
+  React.useEffect(() => {
     setFiltersOpen(isDesktop);
   }, [isDesktop]);
 
@@ -82,7 +86,10 @@ export function Search(params) {
     if (loading) return;
     if (!hasMore) return;
     if (recordsLoading) return;
-    if (loadedCount === 0) return;
+    if (loadedCount === 0) {
+      lastLoadMoreAtCountRef.current = -1;
+      return;
+    }
 
     // Prevent double-triggers when the sentinel stays visible across renders.
     if (lastLoadMoreAtCountRef.current === loadedCount) return;
