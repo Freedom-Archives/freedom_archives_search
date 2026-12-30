@@ -27,6 +27,10 @@ const filter_types = {
   is_hidden: { input: "checkbox", match: "exact", label: "Hidden" },
   has_digital: { input: "checkbox", match: "exact", label: "Digitized" },
   fact_number: { input: "text", match: "fuzzy" },
+  created_after: { input: "date", match: "greater_than" },
+  created_before: { input: "date", match: "less_than" },
+  modified_after: { input: "date", match: "greater_than" },
+  modified_before: { input: "date", match: "less_than" },
 };
 
 const sort_options = {

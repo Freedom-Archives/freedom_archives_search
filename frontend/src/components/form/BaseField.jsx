@@ -202,6 +202,8 @@ export const BaseField = ({
     return (
       <DateField
         {...props}
+        isRHF={isRHF}
+        control={control}
         field_type={field_type}
         label={props.label}
         name={name}
@@ -209,6 +211,7 @@ export const BaseField = ({
         inputProps={textFieldProps}
         timeSteps={{ minutes: 1 }}
         slotProps={{
+          textField: textFieldProps,
           field: { clearable: true },
         }}
         {...(disabled ? { disabled } : {})}

@@ -12,7 +12,8 @@ import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
-import { isEqual, merge, startCase } from "lodash-es";
+import dayjs from "dayjs";
+import { cloneDeep, isEqual, merge, startCase } from "lodash-es";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FormProvider, useFieldArray, useForm } from "react-hook-form-mui";
 import AutoSubmit from "src/components/AutoSubmit";
@@ -113,7 +114,7 @@ function Filter({ index, remove, filterTypes, filter, update }) {
               }}
             />
           </Box>
-          <Box sx={{ width: 0.6 }}>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
             <Field {...valueFieldProps} />
           </Box>
         </Stack>
@@ -134,14 +135,15 @@ const FilterBar = ({
   sortOptions,
 }) => {
   const formContext = useForm({
-    defaultValues: merge(structuredClone(filter), defaultFilter),
+    defaultValues: merge(cloneDeep(filter), defaultFilter),
     mode: "onChange",
   });
-
   const { fields, remove, update, append } = useFieldArray({ name: "filters", control: formContext.control });
 
   const onSuccess = useCallback(
-    (values) => {
+    async (values) => {
+      if (!(await formContext.trigger("filters"))) return; // don't submit if there are validation errors
+
       const search = {
         ...values,
         filters: values.filters.filter((f) => f.field != null && f.value != null),
@@ -248,31 +250,33 @@ const FilterBar = ({
               </Grid>
               <Grid>
                 <Tooltip title={`Sort ${formContext.getValues("sort_desc") ? "Ascending" : "Descending"}`}>
-                  <Field
-                    name="sort_desc"
-                    field_type="checkbox"
-                    label=""
-                    margin="none"
-                    size={size}
-                    highlightDirty={false}
-                    icon={<ArrowUpward size={size} />}
-                    checkedIcon={<ArrowDownward size={size} />}
-                    color={"text.primary"}
-                    labelProps={{ size, sx: { m: 0 } }}
-                    sx={{
-                      m: 0,
-                      "& .MuiFormControlLabel-root": {
-                        margin: 0,
-                        width: "100%",
-                      },
-                      borderRadius: 1,
-                      borderBottomLeftRadius: 0,
-                      borderTopLeftRadius: 0,
-                      border: 1,
-                      borderLeft: "none",
-                      borderColor: "rgba(var(--mui-palette-common-onBackgroundChannel) / 0.23)",
-                    }}
-                  />
+                  <Box>
+                    <Field
+                      name="sort_desc"
+                      field_type="checkbox"
+                      label=""
+                      margin="none"
+                      size={size}
+                      highlightDirty={false}
+                      icon={<ArrowUpward size={size} />}
+                      checkedIcon={<ArrowDownward size={size} />}
+                      color={"text.primary"}
+                      labelProps={{ size, sx: { m: 0 } }}
+                      sx={{
+                        m: 0,
+                        "& .MuiFormControlLabel-root": {
+                          margin: 0,
+                          width: "100%",
+                        },
+                        borderRadius: 1,
+                        borderBottomLeftRadius: 0,
+                        borderTopLeftRadius: 0,
+                        border: 1,
+                        borderLeft: "none",
+                        borderColor: "rgba(0, 0, 0, 0.23)",
+                      }}
+                    />
+                  </Box>
                 </Tooltip>
               </Grid>
             </Grid>
@@ -439,6 +443,16 @@ const ManageBase = ({
                 case "listitem_id":
                   query[`${field.replace(/s$/, "")}_id`] = value.list_item_id;
                   break;
+                case "greater_than":
+                case "less_than": {
+                  // value is a dayjs object, or an ISO string when restored from localStorage
+                  const date = dayjs(value);
+                  if (!date.isValid()) break;
+                  const dateField = `date_${field.replace(/_.*/, "")}`;
+                  const operator = filter.match === "greater_than" ? "$gt" : "$lt";
+                  query[dateField] = { ...query[dateField], [operator]: date.toISOString() };
+                  break;
+                }
                 default:
                   query[field] = value;
               }

@@ -1,5 +1,6 @@
 
 import { Query } from "@feathersjs/feathers";
+import { cloneDeep } from "lodash-es";
 import { type StateCreator, create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { immer } from 'zustand/middleware/immer';
@@ -177,7 +178,7 @@ const getStateManager = (initialData: AnySearchData): StateCreator<
     }),
 
     setFilter: (filterData) => set((state) => {
-      state.search.filter = structuredClone(filterData);
+      state.search.filter = cloneDeep(filterData);
     }),
 
     setSearchIndex: (index) => set((state) => {

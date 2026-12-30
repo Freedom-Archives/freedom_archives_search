@@ -12,6 +12,10 @@ const filter_types = {
   publishers: { input: "listitem", match: "listitem" },
   keywords: { input: "listitem", match: "listitem" },
   subjects: { input: "listitem", match: "listitem" },
+  created_after: { input: "date", match: "greater_than" },
+  created_before: { input: "date", match: "less_than" },
+  modified_after: { input: "date", match: "greater_than" },
+  modified_before: { input: "date", match: "less_than" },
 };
 
 const sort_options = {

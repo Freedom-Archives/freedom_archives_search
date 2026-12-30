@@ -43,6 +43,16 @@ const xSmallInputStyles = {
   "& .MuiInputBase-inputAdornedStart": { paddingLeft: 0 },
   "& .MuiInputBase-adornedEnd": { paddingRight: "8px" },
   "& .MuiInputBase-inputAdornedEnd": { paddingRight: 0 },
+  // Date pickers render their own input, which doesn't use the MuiInputBase classes
+  "& .MuiPickersInputBase-root": {
+    paddingLeft: "8px",
+    paddingRight: "8px",
+    "& .MuiIconButton-root": { padding: "4px" },
+  },
+  "& .MuiPickersInputBase-sectionsContainer": {
+    fontSize: xSmallInputFontSize,
+    padding: "6px 0",
+  },
   "& svg": {
     fontSize: "1.2rem",
   },
