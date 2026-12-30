@@ -276,7 +276,7 @@ Backup files are stored at **`~/work/db_backups/`** on the web server, organized
 **Retention schedule:**
 - Daily backups: 7 days
 - Weekly backups (taken on Fridays): 5 weeks
-- Monthly backups (taken on the 1st): 1 month
+- Monthly backups (taken on the 1st): the 12 most recent (`MONTHS_TO_KEEP` in `pg_backup.config`)
 
 Backup progress and errors are logged to `~/work/freedom_archives_2/db_backup/backup.log`.
 

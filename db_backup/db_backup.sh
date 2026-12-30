@@ -171,15 +171,50 @@ function perform_backups()
 
 # MONTHLY BACKUPS
 
+# Succeeds if a backup directory holds a finished dump of the main database
+function is_complete_backup()
+{
+	[ -s "$1/freedom_archives.sql.gz" ] || [ -s "$1/freedom_archives.custom" ]
+}
+
+# Keep the newest $MONTHS_TO_KEEP complete monthly backups and delete older ones.
+# Incomplete backups are not counted, so failed runs can't push out good backups.
+function prune_monthly_backups()
+{
+	local keep=${MONTHS_TO_KEEP:-12}
+	local kept=0
+	local dir
+
+	if ! [[ "$keep" =~ ^[1-9][0-9]*$ ]]; then
+		echo "[!!ERROR!!] MONTHS_TO_KEEP must be a whole number above 0 (got '$keep'); keeping all monthly backups" 1>&2
+		return 1
+	fi
+
+	# Names start with the date, so a reverse sort lists the newest first
+	while IFS= read -r dir; do
+		is_complete_backup "$dir" || continue
+		kept=$((kept + 1))
+		if [ "$kept" -gt "$keep" ]; then
+			echo "Deleting expired monthly backup $dir"
+			rm -rf "$dir"
+		fi
+	done < <(find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -name "*-monthly" | sort -r)
+}
+
 DAY_OF_MONTH=`date +%d`
 
 if [ $DAY_OF_MONTH -eq 1 ];
 then
-	# Delete all expired monthly directories
-	find $BACKUP_DIR -maxdepth 1 -name "*-monthly" -exec rm -rf '{}' ';'
-	        	
 	perform_backups "-monthly"
-	
+
+	# Only delete old backups once the new one has succeeded
+	if is_complete_backup "$FINAL_BACKUP_DIR"; then
+		prune_monthly_backups
+	else
+		echo "[!!ERROR!!] Monthly backup is incomplete; keeping all older monthly backups" 1>&2
+		exit 1;
+	fi
+
 	exit 0;
 fi
 
