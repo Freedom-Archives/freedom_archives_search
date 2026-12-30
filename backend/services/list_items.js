@@ -13,7 +13,7 @@ const fk_map = {
   producer: ["records_to_list_items"],
   subject: ["records_to_list_items", "collections_to_list_items"],
   keyword: ["records_to_list_items", "collections_to_list_items"],
-  publishers: ["records_to_list_items", "collections_to_list_items"],
+  publisher: ["records_to_list_items", "collections_to_list_items"],
 };
 
 const handleExistingItem = async (context) => {
