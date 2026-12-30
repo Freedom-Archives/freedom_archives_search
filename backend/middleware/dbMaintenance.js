@@ -1,5 +1,7 @@
 import { Unavailable } from "@feathersjs/errors";
 
+import logger from "#backend/logger.js";
+
 function wantsHtml(req) {
   const accept = String(req.headers?.accept || "");
   const fetchDest = String(req.headers?.["sec-fetch-dest"] || "");
@@ -50,7 +52,7 @@ export default function dbMaintenance(app) {
     const status = app.get("dbStatus") || {};
     const ok = status.checkedAt === null ? true : Boolean(status.ok);
     const code = ok ? 200 : 503;
-    res.status(code).json({ ok, db: status, ts: new Date().toISOString() });
+    res.status(code).json({ ok, db: status.ok, ts: new Date().toISOString() });
   });
 
   // If the DB is down, short-circuit requests with a 503.
@@ -85,7 +87,7 @@ export default function dbMaintenance(app) {
 
     return next(
       new Unavailable(message, {
-        db: status,
+        db: status.ok,
       }),
     );
   });
@@ -100,6 +102,7 @@ export default function dbMaintenance(app) {
         error: null,
       });
     } catch (err) {
+      if (app.get("dbStatus")?.ok) logger.error("Database check failed:", err);
       app.set("dbStatus", {
         ok: false,
         checkedAt: new Date().toISOString(),
