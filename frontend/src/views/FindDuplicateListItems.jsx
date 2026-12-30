@@ -120,7 +120,8 @@ function FindDuplicateListItems() {
   const [values, setValues] = useState({ data: [], total: 0 });
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-
+  const requestRef = useRef(0);
+  const [reloadKey, setReloadKey] = useState(0);
   const confirm = useConfirm();
   const refreshPollTokenRef = useRef(0);
 
@@ -165,7 +166,10 @@ function FindDuplicateListItems() {
     throw new Error(`Timed out waiting for duplicate refresh (${typeToPoll})`);
   }, []);
 
+  const reload = useCallback(() => setReloadKey((k) => k + 1), []);
+
   const fetchValues = useCallback(async () => {
+    const request = ++requestRef.current;
     setLoading(true);
     try {
       const $ilike = `%${filter.replace(/ /g, "%")}%`;
@@ -200,19 +204,26 @@ function FindDuplicateListItems() {
       }
 
       const res = await duplicate_list_items.find({ query });
+      if (request !== requestRef.current) return;
       setValues(res);
       // gridRef.current.autosizeColumns({
       // 	includeHeaders: true,
       // 	// includeOutliers: true,
       // 		})
     } catch (e) {
+      if (request !== requestRef.current) return;
       console.error("Error fetching duplicate list items", e);
       addNotification({ message: "Error fetching duplicate list items" });
       setValues({ data: [], total: 0 });
     } finally {
+      if (request !== requestRef.current) return;
       setLoading(false);
     }
   }, [addNotification, filter, includeIgnored, paginationModel.page, paginationModel.pageSize, sortModel, type]);
+
+  useEffect(() => {
+    fetchValues();
+  }, [fetchValues, reloadKey]);
 
   const refreshDuplicates = useCallback(async () => {
     setLoading(true);
@@ -224,7 +235,7 @@ function FindDuplicateListItems() {
       } else {
         await waitForRefreshToFinish(type);
         addNotification({ message: `Refreshed duplicate ${startCase(type)} list items` });
-        await fetchValues();
+        await reload();
       }
     } catch (e) {
       addNotification({ severity: "error", message: `Error refreshing duplicate list items: ${e?.message || e}` });
@@ -232,7 +243,7 @@ function FindDuplicateListItems() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [addNotification, fetchValues, type, waitForRefreshToFinish]);
+  }, [addNotification, reload, type, waitForRefreshToFinish]);
 
   const mergePair = useCallback(
     async ({ row, direction }) => {
@@ -269,10 +280,10 @@ function FindDuplicateListItems() {
         addNotification({
           message: `Merged ${type} "${sourceItem}" into "${targetItem}"`,
         });
-        fetchValues();
+        reload();
       }
     },
-    [addNotification, confirm, fetchValues],
+    [addNotification, confirm, reload],
   );
 
   const ignorePair = useCallback(
@@ -297,15 +308,11 @@ function FindDuplicateListItems() {
         addNotification({
           message: `Marked ${type} pair as ${restore ? "not " : " "}ignored: "${item1}" / "${item2}"`,
         });
-        fetchValues();
+        reload();
       }
     },
-    [addNotification, confirm, fetchValues],
+    [addNotification, confirm, reload],
   );
-
-  useEffect(() => {
-    fetchValues();
-  }, [fetchValues]);
 
   const columns = useMemo(
     () => [
